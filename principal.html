@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Estudia Pro</title>
+
+  <meta name="theme-color" content="#fb7185" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Estudia Pro" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="diseño.css" />
+</head>
+
+<body>
+  <div id="app-wallpaper"></div>
+  <div id="app-overlay"></div>
+
+  <div id="app">
+    <header>
+      <div class="summary-circle" onclick="document.getElementById('accent-picker').click()">
+        <div class="inner-circle">
+          <span id="global-avg">0.00</span>
+          <p>PROMEDIO</p>
+        </div>
+      </div>
+      <input id="accent-picker" type="color" value="#fb7185" style="display:none"
+             onchange="changeAppColor(this.value)" />
+
+      <div class="mini-countdown" title="Próximo certamen">
+        <span class="pulse-dot"></span>
+        <span id="mini-next">Sin próximos certámenes</span>
+      </div>
+    </header>
+
+    <main>
+      <section id="tab-ramos">
+        <div class="subject-grid" id="subject-list"></div>
+      </section>
+
+      <section id="tab-tasks" style="display:none;">
+        <div class="settings-container">
+          <h3 style="margin:0 0 10px 0;">Tareas pendientes</h3>
+
+          <div class="task-form">
+            <input id="task-title" placeholder="Título de la tarea" class="task-input" />
+            <input id="task-desc" placeholder="Descripción (opcional)" class="task-input" />
+            <button class="btn-mini" onclick="addTask()">Agregar</button>
+          </div>
+
+          <div id="tasks-list" style="margin-top:15px; display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+
+      <section id="tab-agenda" style="display:none;">
+        <div class="view-selector-pill">
+          <button id="btn-horario" class="active" onclick="showAgendaView('horario')">Horario</button>
+          <button id="btn-calendar" onclick="showAgendaView('calendar')">Calendario</button>
+          <button id="btn-salas" onclick="showAgendaView('salas')">Salas U</button>
+        </div>
+
+        <div id="horario-container">
+          <div class="table-card">
+            <table class="schedule-table">
+              <thead>
+                <tr>
+                  <th>Hora</th><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="dynamic-schedule-body"></tbody>
+            </table>
+          </div>
+
+          <button class="btn-add-row" onclick="addScheduleRow()">+ Agregar bloque</button>
+        </div>
+
+        <div id="calendar-container" style="display:none;">
+          <div class="month-header">
+            <button class="nav-arrow" onclick="changeMonth(-1)">‹</button>
+            <div id="month-name" style="font-weight:900; letter-spacing:1px;"></div>
+            <button class="nav-arrow" onclick="changeMonth(1)">›</button>
+          </div>
+
+          <div class="days-header">
+            <div>D</div><div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div>
+          </div>
+
+          <div class="month-grid" id="month-days"></div>
+
+          <div class="settings-container" style="margin-top:15px;">
+            <div style="font-weight:900; margin-bottom:10px;">Eventos del día</div>
+            <div id="selected-date-label" style="font-size:0.85rem; color:#64748b; margin-bottom:10px;">
+              Selecciona un día
+            </div>
+
+            <div id="day-events-list"></div>
+
+            <div class="event-form" style="margin-top:12px;">
+              <input id="ev-title" class="task-input" placeholder="Nombre del evento (ej: Certamen 1)" />
+              <select id="ev-type" class="task-input">
+                <option value="certamen">Certamen</option>
+                <option value="control">Control</option>
+                <option value="tarea">Tarea</option>
+                <option value="examen">Examen</option>
+                <option value="otro">Otro</option>
+              </select>
+
+              <select id="ev-ramo" class="task-input">
+                <option value="">Sin ramo</option>
+              </select>
+
+              <button class="btn-search-u" style="margin-top:8px;" onclick="addEvFromForm()">+ Agregar evento</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="salas-container" style="display:none;">
+          <div class="settings-container">
+            <h3 style="margin:0;">Salas U</h3>
+            <p style="margin:8px 0 15px 0; color:#64748b; font-size:0.85rem;">
+              Abre la web de la U (login) en una ventana del navegador.
+            </p>
+
+            <button class="btn-search-u" onclick="abrirConsultaAulas()">🔎 Consulta Aulas</button>
+
+            <div class="sala-results" id="sala-results"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-profile" style="display:none;">
+        <div class="profile-container">
+
+          <div class="card-ajustes">
+            <h2 style="margin:0 0 15px 0;">Instalación</h2>
+
+            <button id="install-pwa-btn" class="btn-search-u" style="display:none;" onclick="instalarPWA()">
+              📲 Instalar app
+            </button>
+
+            <div id="install-help" class="file-help" style="margin-top:10px;">
+              Si no ves el botón de instalar, abre esta app desde HTTPS o localhost. En algunos navegadores móviles la instalación se hace desde el menú del navegador. :contentReference[oaicite:2]{index=2}
+            </div>
+          </div>
+
+          <div class="card-ajustes">
+            <h2 style="margin:0 0 15px 0;">Respaldo</h2>
+
+            <button class="btn-search-u" onclick="descargarDatos()">📥 Descargar mis datos</button>
+
+            <div class="file-picker" style="margin-top:12px;">
+              <input id="backup-input" class="file-input" type="file" accept="application/json" onchange="importarDatosDesdeArchivo(event)">
+              <button class="file-btn" type="button" onclick="document.getElementById('backup-input').click()">
+                ⬆️ Importar respaldo
+              </button>
+              <div id="backup-filename" class="file-name">Ningún archivo seleccionado</div>
+              <div class="file-help">Importa el JSON descargado para recuperar todo en otro teléfono.</div>
+            </div>
+          </div>
+
+          <div class="card-ajustes">
+            <h2 style="margin:0 0 15px 0;">Personalización</h2>
+
+            <div class="setting-item">
+              <span>Color interfaz</span>
+              <button class="btn-mini" onclick="document.getElementById('accent-picker').click()">Cambiar</button>
+            </div>
+
+            <div class="setting-item">
+              <span>Fondo</span>
+
+              <div class="file-picker">
+                <input id="wallpaper-input" class="file-input" type="file" accept="image/*" onchange="cargarFondoDesdeArchivo(event)">
+                <button class="file-btn" type="button" onclick="document.getElementById('wallpaper-input').click()">
+                  🖼️ Elegir imagen
+                </button>
+                <div id="wallpaper-filename" class="file-name">Ninguna imagen seleccionada</div>
+                <div class="file-help">Se guarda en este dispositivo (puedes incluirla también en el respaldo).</div>
+              </div>
+            </div>
+
+            <div class="setting-item" style="border-bottom:none;">
+              <span>Opacidad fondo</span>
+              <div style="display:flex; align-items:center; gap:10px; width:55%;">
+                <input id="opacity-range" type="range" min="0" max="100" value="85" style="width:100%;"
+                       oninput="setOverlayOpacity(this.value)" />
+                <b id="opacity-label" style="min-width:42px; text-align:right;">85%</b>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <button class="fab-main" onclick="showAddSubject()">+</button>
+
+    <nav class="bottom-nav">
+      <button id="btn-ramos" class="active" onclick="showTab('ramos')">📚<br>Ramos</button>
+      <button id="btn-tasks" onclick="showTab('tasks')">📝<br>Tareas</button>
+      <button id="btn-agenda" onclick="showTab('agenda')">📅<br>Agenda</button>
+      <button id="btn-profile" onclick="showTab('profile')">👤<br>Perfil</button>
+    </nav>
+  </div>
+
+  <div id="subject-detail" class="bottom-sheet" onclick="if(event.target===this) closeDetail()">
+    <div class="sheet-content">
+      <div class="sheet-handle"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h2 id="detail-title" style="margin:0;"></h2>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-weight:900; color:#64748b; font-size:0.75rem;">Color</span>
+          <input id="ramo-color-picker" type="color" value="#a78bfa" onchange="setRamoColor(this.value)" />
+        </div>
+      </div>
+
+      <div class="view-selector-pill" style="margin-top:15px;">
+        <button id="btn-ramo-notas" class="active" onclick="showRamoView('notas')">Notas</button>
+        <button id="btn-ramo-info" onclick="showRamoView('info')">Info</button>
+      </div>
+
+      <div id="ramo-notas-view">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span id="current-avg">0.00</span>
+            <p>PROMEDIO</p>
+          </div>
+
+          <div class="metric-card highlight">
+            <button class="btn-edit-target" onclick="editTargetGrade('pass')">⚙️</button>
+            <span id="needed-grade">--</span>
+            <p id="label-pass">PARA EL 4.00</p>
+          </div>
+
+          <div class="metric-card highlight">
+            <button class="btn-edit-target" onclick="editTargetGrade('exim')">⚙️</button>
+            <span id="needed-eximicion">--</span>
+            <p id="label-exim">PARA EL 5.50</p>
+          </div>
+        </div>
+
+        <div class="section-group">
+          <label>NOTAS</label>
+          <div class="item-list" id="notes-list"></div>
+          <button class="btn-action-add pink" onclick="addNote()">+ Agregar nota (%)</button>
+        </div>
+
+        <div class="section-group">
+          <label>CONTROLES</label>
+
+          <div class="control-summary">
+            <span>Promedio: <b id="control-avg-display">0.00</b></span>
+            <div class="badge-pond" onclick="setControlPonderacion()">
+              POND <span id="control-pond-display">0</span>%
+            </div>
+          </div>
+
+          <div id="controls-list" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
+          <button class="btn-action-add green" onclick="addControl()">+ Agregar control</button>
+        </div>
+      </div>
+
+      <div id="ramo-info-view" style="display:none;">
+        <div class="settings-container" style="margin-top:0;">
+          <h3 style="margin:0 0 10px 0;">Información del ramo</h3>
+
+          <div class="info-row">
+            <label class="info-label">Programa del curso</label>
+            <input id="info-programa" class="task-input" placeholder="Pega link o escribe ruta/nota" />
+          </div>
+
+          <div class="info-row">
+            <label class="info-label">Link de Drive</label>
+            <input id="info-drive" class="task-input" placeholder="Pega tu link de Drive" />
+          </div>
+
+          <button class="btn-search-u" onclick="guardarInfoRamo()">💾 Guardar información</button>
+
+          <div style="display:flex; gap:10px; margin-top:10px;">
+            <button class="file-btn" type="button" onclick="abrirLinkInfo('programa')" style="flex:1;">
+              📄 Abrir programa
+            </button>
+            <button class="file-btn" type="button" onclick="abrirLinkInfo('drive')" style="flex:1;">
+              ☁️ Abrir Drive
+            </button>
+          </div>
+
+          <div class="file-help" style="margin-top:10px;">
+            Nota: iniciar sesión de Drive se hace en tu navegador; esta app solo abre el link guardado.
+          </div>
+        </div>
+      </div>
+
+      <button onclick="deleteCurrentSubject()" style="width:100%; border:none; background:none; color:#ef4444; font-weight:900; padding:10px;">
+        Eliminar ramo
+      </button>
+    </div>
+  </div>
+
+  <script src="utilidades.js"></script>
+</body>
+</html>
